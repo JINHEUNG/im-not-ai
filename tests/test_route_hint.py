@@ -255,6 +255,22 @@ class RouteHintCliTests(unittest.TestCase):
                 "1.5만자 이하 청킹인데 비권장 권고 경고가 없다",
             )
 
+    @unittest.skipUnless(PREP._metrics_mod is not None, "metrics 모듈 없음")
+    def test_chunk_and_single_route_hint_agree(self) -> None:
+        text = RouteCoverageTests.ISSUE_104
+        with tempfile.TemporaryDirectory() as td_single, tempfile.TemporaryDirectory() as td_chunk:
+            for td in (td_single, td_chunk):
+                with open(os.path.join(td, "01_input.txt"), "w", encoding="utf-8") as f:
+                    f.write(text)
+            self.assertEqual(PREP.main(["--run-dir", td_single]), 0)
+            self.assertEqual(PREP.main(["--chunk", "--run-dir", td_chunk]), 0)
+            with open(os.path.join(td_single, "00_metrics.json"), encoding="utf-8") as f:
+                single = json.load(f)
+            with open(os.path.join(td_chunk, "chunk_manifest.json"), encoding="utf-8") as f:
+                manifest = json.load(f)
+            self.assertEqual(manifest["route_hint"], single["route_hint"])
+            self.assertEqual(manifest["route_reason"], single["route_reason"])
+
 
 class ChunkThresholdTests(unittest.TestCase):
     """청킹 임계 상향(3,000/4,000 → 7,000/9,000) 회귀 가드."""

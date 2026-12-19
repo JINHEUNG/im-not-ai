@@ -810,7 +810,9 @@ def run_chunk_mode(args: argparse.Namespace, diagnosis: str | None) -> int:
             full_metrics = _metrics_mod.compute_all(
                 text, genre=args.genre, baseline_path=args.baseline
             )
+            full_metrics["_text"] = text
             route = compute_route_hint(full_metrics)
+            full_metrics.pop("_text", None)
         except Exception:  # noqa: BLE001 — 권고 산출 실패는 치명 아님.
             route = None
     if len(text) <= CHUNK_RECOMMEND_MIN_CHARS:
